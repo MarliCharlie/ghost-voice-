@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090d">
+<title>GHOST VOICE</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#15151d;--red:#e32636;--muted:#a3a3b2;--line:#2a2a35}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#301018 0%,var(--bg) 48%);color:#f7f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(100%,560px);margin:auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:20px 0 24px}
+.logo{width:74px;height:74px;border:1px solid #5b2630;border-radius:22px;display:grid;place-items:center;margin:0 auto 18px;background:linear-gradient(145deg,#241017,#101016);box-shadow:0 12px 40px #0008}
+.logo svg{width:38px;height:38px;stroke:#ff4050}
+h1{font-size:30px;letter-spacing:4px;margin:0;font-weight:900}
+.kicker{font-size:11px;letter-spacing:3px;color:#c27a82;margin-top:8px}
+.status{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13px;margin:18px 0 22px}
+.dot{width:8px;height:8px;border-radius:50%;background:#777}
+.dot.on{background:#45d483;box-shadow:0 0 12px #45d483}
+button{font:inherit;cursor:pointer}
+#start{width:100%;border:0;border-radius:16px;padding:19px 16px;background:linear-gradient(135deg,#ed2639,#a90e22);color:white;font-weight:800;letter-spacing:1px;font-size:16px;box-shadow:0 12px 30px #b20e243d}
+#start:disabled{opacity:.55}
+.card{background:#14141c;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.card h2{font-size:12px;letter-spacing:2px;color:#e5a0a6;margin:0 0 18px}
+.control{margin:17px 0 20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+label{font-size:14px;font-weight:650}
+output{font-size:12px;color:#c5c5d0;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red);height:28px}
+.note{font-size:12px;line-height:1.55;color:var(--muted);margin:14px 2px 0}
+.pill{display:inline-block;border:1px solid #57303a;color:#f1a4ac;border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:1px}
+.footer{text-align:center;color:#777785;font-size:11px;line-height:1.5;margin:20px 8px}
+#error{display:none;background:#35151b;border:1px solid #71313c;color:#ffdce0;border-radius:12px;padding:12px;font-size:13px;line-height:1.45;margin-top:14px}
+#stop{width:100%;margin-top:10px;border:1px solid #484853;border-radius:14px;padding:14px;background:#22222b;color:#eee;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 5v8M17 9l7 4 7-4M12 19c0-7 5-12 12-12s12 5 12 12v8c0 8-5 14-12 17-7-3-12-9-12-17z"/>
+      <path d="M17 23h5m4 0h5M19 33c3 2 7 2 10 0"/>
+    </svg>
+  </div>
+  <h1>GHOST VOICE</h1>
+  <div class="kicker">LIVE HORROR VOICE FX</div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Bereit – Mikrofon noch aus</span></div>
+  <button id="start">🎙 STIMME STARTEN</button>
+  <button id="stop">STOPPEN</button>
+  <div id="error" role="alert"></div>
+</header>
+
+<section class="card">
+  <h2>STIMME FORMEN</h2>
+  <div class="control">
+    <div class="row"><label for="dark">Dunkler Klang</label><output id="darkVal">70 %</output></div>
+    <input id="dark" type="range" min="0" max="100" value="70">
+  </div>
+  <div class="control">
+    <div class="row"><label for="grit">Verzerrung</label><output id="gritVal">35 %</output></div>
+    <input id="grit" type="range" min="0" max="100" value="35">
+  </div>
+  <div class="control">
+    <div class="row"><label for="echo">Echo</label><output id="echoVal">18 %</output></div>
+    <input id="echo" type="range" min="0" max="100" value="18">
+  </div>
+  <div class="control">
+    <div class="row"><label for="reverb">Hall</label><output id="reverbVal">25 %</output></div>
+    <input id="reverb" type="range" min="0" max="100" value="25">
+  </div>
+  <div class="control" style="margin-bottom:0">
+    <div class="row"><label for="volume">Ausgabelautstärke</label><output id="volumeVal">75 %</output></div>
+    <input id="volume" type="range" min="0" max="100" value="75">
+  </div>
+</section>
+
+<div class="note"><span class="pill">TIPP</span> Verwende Kopfhörer. Sonst kann der Lautsprecher-Ton erneut ins Mikrofon gelangen und pfeifen.</div>
+<div class="note">Diese Web-App gibt den bearbeiteten Mikrofonton über das iPad aus. Sie verändert nicht direkt die Stimme in normalen Mobilfunk-, FaceTime- oder WhatsApp-Anrufen.</div>
+<div class="footer">Mikrofonzugriff wird nur nach deinem Tippen angefragt. Audio wird lokal im Browser verarbeitet und nicht hochgeladen.</div>
+</main>
+<script>
+let ctx=null, stream=null, source=null, low=null, presence=null, shaper=null, dry=null, wet=null, delay=null, feedback=null, echoGain=null, convolver=null, reverbGain=null, master=null;
+const $=id=>document.getElementById(id);
+function makeCurve(amount){
+  const n=44100, curve=new Float32Array(n), k=amount*18+0.0001;
+  for(let i=0;i<n;i++){const x=i*2/n-1;curve[i]=((3+k)*x*20*Math.PI/180)/(Math.PI+k*Math.abs(x));}
+  return curve;
+}
+function impulse(seconds=2.2,decay=2.5){
+  const rate=ctx.sampleRate, length=Math.floor(rate*seconds), buffer=ctx.createBuffer(2,length,rate);
+  for(let c=0;c<2;c++){const data=buffer.getChannelData(c);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,decay);}
+  return buffer;
+}
+function update(){
+ if(!ctx)return;
+ const dark=+$('dark').value/100, grit=+$('grit').value/100, echo=+$('echo').value/100, rev=+$('reverb').value/100, vol=+$('volume').value/100;
+ low.frequency.setTargetAtTime(900-dark*650,ctx.currentTime,.04);
+ presence.frequency.setTargetAtTime(2600-dark*1500,ctx.currentTime,.04);
+ shaper.curve=makeCurve(grit);
+ dry.gain.setTargetAtTime(0.9,ctx.currentTime,.04);
+ echoGain.gain.setTargetAtTime(echo*.35,ctx.currentTime,.04);
+ feedback.gain.setTargetAtTime(Math.min(.28,echo*.28),ctx.currentTime,.04);
+ reverbGain.gain.setTargetAtTime(rev*.30,ctx.currentTime,.04);
+ master.gain.setTargetAtTime(vol,ctx.currentTime,.04);
+}
+function showError(message){$('error').style.display='block';$('error').textContent=message;}
+async function start(){
+ $('error').style.display='none';
+ if(!navigator.mediaDevices?.getUserMedia){
+   showError('Safari stellt den Mikrofonzugriff nicht bereit. Öffne die Seite über HTTPS und erlaube den Mikrofonzugriff.');
+   return;
+ }
+ try{
+  // iPadOS Safari: AudioContext synchron innerhalb des Button-Taps anlegen/fortsetzen,
+  // bevor der asynchrone Mikrofon-Prompt geöffnet wird.
+  ctx = new (window.AudioContext||window.webkitAudioContext)();
+  const resumePromise = ctx.resume();
+
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+    video:false
+  });
+  await resumePromise;
+  if(ctx.state !== 'running') await ctx.resume();
+
+  source=ctx.createMediaStreamSource(stream);
+
+  // Moderater EQ: Sprache bleibt verständlich und wird nicht komplett weggefiltert.
+  low=ctx.createBiquadFilter();
+  low.type='lowshelf';
+  low.frequency.value=250;
+  low.gain.value=5;
+
+  presence=ctx.createBiquadFilter();
+  presence.type='peaking';
+  presence.frequency.value=1200;
+  presence.Q.value=0.8;
+  presence.gain.value=1;
+
+  shaper=ctx.createWaveShaper();
+  shaper.oversample='4x';
+
+  dry=ctx.createGain();
+  delay=ctx.createDelay(1);
+  delay.delayTime.value=.22;
+  feedback=ctx.createGain();
+  echoGain=ctx.createGain();
+  convolver=ctx.createConvolver();
+  convolver.buffer=impulse(1.6,2.8);
+  reverbGain=ctx.createGain();
+  master=ctx.createGain();
+
+  source.connect(low);
+  low.connect(presence);
+  presence.connect(shaper);
+
+  // Dry path is always present so a zero-effect mic test still produces sound.
+  shaper.connect(dry);
+  dry.connect(master);
+
+  shaper.connect(delay);
+  delay.connect(echoGain);
+  echoGain.connect(master);
+  delay.connect(feedback);
+  feedback.connect(delay);
+
+  shaper.connect(convolver);
+  convolver.connect(reverbGain);
+  reverbGain.connect(master);
+
+  master.connect(ctx.destination);
+  update();
+
+  // Confirm the browser actually started audio rendering.
+  if(ctx.state !== 'running') {
+    throw new Error('Safari hat die Audioausgabe angehalten. Tippe erneut auf Stimme starten.');
+  }
+  $('dot').classList.add('on');
+  $('status').textContent='Live – sprich ins Mikrofon (Kopfhörer empfohlen)';
+  $('start').style.display='none';
+  $('stop').style.display='block';
+ }catch(e){
+  showError(e.name==='NotAllowedError'
+    ? 'Mikrofonzugriff verweigert. Erlaube Safari den Mikrofonzugriff in den iPad-Einstellungen.'
+    : ('Audio konnte nicht gestartet werden: '+e.message));
+  stop();
+ }
+}
+function stop(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+ if(ctx){ctx.close().catch(()=>{});ctx=null;}
+ source=low=presence=shaper=dry=wet=delay=feedback=echoGain=convolver=reverbGain=master=null;
+ $('dot').classList.remove('on');$('status').textContent='Bereit – Mikrofon noch aus';
+ $('start').style.display='block';$('stop').style.display='none';
+}
+$('start').addEventListener('click',start);$('stop').addEventListener('click',stop);
+[['dark','darkVal'],['grit','gritVal'],['echo','echoVal'],['reverb','reverbVal'],['volume','volumeVal']].forEach(([id,out])=>{
+ $(id).addEventListener('input',()=>{$(out).textContent=$(id).value+' %';update();});
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx)stop();});
+</script>
+</body>
+</html>
